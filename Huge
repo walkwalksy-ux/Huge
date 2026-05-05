@@ -1,0 +1,163 @@
+-- PS99 Huge Hunter GUI v1
+-- Made for clean UI + manual control
+
+local Players = game:GetService("Players")
+local TweenService = game:GetService("TweenService")
+local LocalPlayer = Players.LocalPlayer
+local PlayerGui = LocalPlayer:WaitForChild("PlayerGui")
+
+getgenv().HugeHunterEnabled = false
+getgenv().AutoTeleport = true
+getgenv().WebhookEnabled = false
+getgenv().WebhookURL = ""
+
+-- Create GUI
+local ScreenGui = Instance.new("ScreenGui")
+local MainFrame = Instance.new("Frame")
+local Title = Instance.new("TextLabel")
+local ToggleBtn = Instance.new("TextButton")
+local TPToggle = Instance.new("TextButton")
+local WebhookToggle = Instance.new("TextButton")
+local StatusLabel = Instance.new("TextLabel")
+local CloseBtn = Instance.new("TextButton")
+local UICorner = Instance.new("UICorner")
+
+ScreenGui.Name = "HugeHunterGUI"
+ScreenGui.Parent = PlayerGui
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+
+MainFrame.Name = "MainFrame"
+MainFrame.Parent = ScreenGui
+MainFrame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+MainFrame.BorderSizePixel = 0
+MainFrame.Position = UDim2.new(0.02, 0, 0.3, 0)
+MainFrame.Size = UDim2.new(0, 220, 0, 200)
+MainFrame.Active = true
+MainFrame.Draggable = true
+
+UICorner.CornerRadius = UDim.new(0, 8)
+UICorner.Parent = MainFrame
+
+Title.Name = "Title"
+Title.Parent = MainFrame
+Title.BackgroundTransparency = 1
+Title.Size = UDim2.new(1, 0, 0, 30)
+Title.Font = Enum.Font.GothamBold
+Title.Text = "PS99 Huge Hunter"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 16
+
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Parent = MainFrame
+CloseBtn.BackgroundTransparency = 1
+CloseBtn.Position = UDim2.new(1, -25, 0, 5)
+CloseBtn.Size = UDim2.new(0, 20, 0, 20)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 80, 80)
+CloseBtn.TextSize = 14
+
+ToggleBtn.Name = "ToggleBtn"
+ToggleBtn.Parent = MainFrame
+ToggleBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+ToggleBtn.Position = UDim2.new(0.05, 0, 0.2, 0)
+ToggleBtn.Size = UDim2.new(0.9, 0, 0, 30)
+ToggleBtn.Font = Enum.Font.Gotham
+ToggleBtn.Text = "Hunter: OFF"
+ToggleBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+ToggleBtn.TextSize = 14
+Instance.new("UICorner", ToggleBtn).CornerRadius = UDim.new(0, 6)
+
+TPToggle.Name = "TPToggle"
+TPToggle.Parent = MainFrame
+TPToggle.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+TPToggle.Position = UDim2.new(0.05, 0, 0.4, 0)
+TPToggle.Size = UDim2.new(0.9, 0, 0, 30)
+TPToggle.Font = Enum.Font.Gotham
+TPToggle.Text = "Auto TP: ON"
+TPToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+TPToggle.TextSize = 14
+Instance.new("UICorner", TPToggle).CornerRadius = UDim.new(0, 6)
+
+WebhookToggle.Name = "WebhookToggle"
+WebhookToggle.Parent = MainFrame
+WebhookToggle.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+WebhookToggle.Position = UDim2.new(0.05, 0, 0.6, 0)
+WebhookToggle.Size = UDim2.new(0.9, 0, 0, 30)
+WebhookToggle.Font = Enum.Font.Gotham
+WebhookToggle.Text = "Webhook: OFF"
+WebhookToggle.TextColor3 = Color3.fromRGB(255, 255, 255)
+WebhookToggle.TextSize = 14
+Instance.new("UICorner", WebhookToggle).CornerRadius = UDim.new(0, 6)
+
+StatusLabel.Name = "StatusLabel"
+StatusLabel.Parent = MainFrame
+StatusLabel.BackgroundTransparency = 1
+StatusLabel.Position = UDim2.new(0.05, 0, 0.8, 0)
+StatusLabel.Size = UDim2.new(0.9, 0, 0, 30)
+StatusLabel.Font = Enum.Font.Gotham
+StatusLabel.Text = "Status: Idle"
+StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+StatusLabel.TextSize = 12
+
+-- Button Logic
+CloseBtn.MouseButton1Click:Connect(function()
+    ScreenGui:Destroy()
+end)
+
+ToggleBtn.MouseButton1Click:Connect(function()
+    getgenv().HugeHunterEnabled = not getgenv().HugeHunterEnabled
+    ToggleBtn.Text = getgenv().HugeHunterEnabled and "Hunter: ON" or "Hunter: OFF"
+    ToggleBtn.BackgroundColor3 = getgenv().HugeHunterEnabled and Color3.fromRGB(0, 170, 0) or Color3.fromRGB(40, 40, 40)
+end)
+
+TPToggle.MouseButton1Click:Connect(function()
+    getgenv().AutoTeleport = not getgenv().AutoTeleport
+    TPToggle.Text = getgenv().AutoTeleport and "Auto TP: ON" or "Auto TP: OFF"
+end)
+
+WebhookToggle.MouseButton1Click:Connect(function()
+    getgenv().WebhookEnabled = not getgenv().WebhookEnabled
+    WebhookToggle.Text = getgenv().WebhookEnabled and "Webhook: ON" or "Webhook: OFF"
+end)
+
+-- Huge Hunter Loop
+spawn(function()
+    while task.wait(1) do
+        if getgenv().HugeHunterEnabled then
+            pcall(function()
+                local found = false
+                for _, pet in pairs(workspace["__THINGS"].Pets:GetChildren()) do
+                    if pet:IsA("Model") and pet.PrimaryPart and string.find(pet.Name, "Huge") then
+                        found = true
+                        StatusLabel.Text = "Status: Found " .. pet.Name
+                        StatusLabel.TextColor3 = Color3.fromRGB(0, 255, 0)
+                        
+                        if getgenv().AutoTeleport then
+                            LocalPlayer.Character.HumanoidRootPart.CFrame = pet.PrimaryPart.CFrame + Vector3.new(0, 10, 0)
+                        end
+                        
+                        if getgenv().WebhookEnabled and getgenv().WebhookURL ~= "" then
+                            local data = {["content"] = "Found **" .. pet.Name .. "**!"}
+                            local newdata = game:GetService("HttpService"):JSONEncode(data)
+                            local headers = {["content-type"] = "application/json"}
+                            request = http_request or request or HttpPost or syn.request
+                            request({Url = getgenv().WebhookURL, Body = newdata, Method = "POST", Headers = headers})
+                        end
+                        
+                        task.wait(3)
+                    end
+                end
+                if not found then
+                    StatusLabel.Text = "Status: Scanning..."
+                    StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+                end
+            end)
+        else
+            StatusLabel.Text = "Status: Idle"
+            StatusLabel.TextColor3 = Color3.fromRGB(180, 180, 180)
+        end
+    end
+end)
+
+print("Huge Hunter GUI loaded")
